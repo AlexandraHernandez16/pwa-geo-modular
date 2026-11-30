@@ -44,14 +44,17 @@
   /* Utilidades de plataforma                                            */
   /* ------------------------------------------------------------------ */
 
-  function esIOS() {
-    const ua = navigator.userAgent || '';
-    return /iPad|iPhone|iPod/.test(ua) ||
-      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  // Detección por capacidades, no por marca de dispositivo.
+
+  // Los navegadores WebKit con instalación manual ("Agregar a inicio") exponen
+  // 'standalone' en navigator y sus permisos se gestionan desde Ajustes del sistema.
+  function usaAjustesDeSafari() {
+    return 'standalone' in navigator;
   }
 
-  function esAndroid() {
-    return /Android/i.test(navigator.userAgent || '');
+  // Puntero principal impreciso (dedo): interfaz móvil/táctil.
+  function esDispositivoTactil() {
+    return !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
   }
 
   function esPwaInstalada() {
@@ -105,10 +108,10 @@
   /* ------------------------------------------------------------------ */
 
   function pasosParaReactivarPermiso() {
-    if (esIOS()) {
+    if (usaAjustesDeSafari()) {
       if (esPwaInstalada()) {
         return [
-          'Abre Ajustes del iPhone > Privacidad y seguridad > Servicios de localización.',
+          'Abre Ajustes del dispositivo > Privacidad y seguridad > Servicios de localización.',
           'Busca esta app (o "Sitios web de Safari") y elige "Al usar la app" o "Preguntar".',
           'Nota: en iOS la app instalada y Safari guardan permisos por separado.'
         ];
@@ -120,7 +123,7 @@
       ];
     }
 
-    if (esAndroid()) {
+    if (esDispositivoTactil()) {
       if (esPwaInstalada()) {
         return [
           'Mantén presionado el ícono de la app > Información de la app > Permisos > Ubicación.',
